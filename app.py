@@ -16,6 +16,19 @@ def ahora_utc() -> str:
     """Devuelve la fecha UTC actual en formato ISO sin microsegundos."""
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
+
+def get_config(clave: str, por_defecto: str) -> str:
+    """Lee la configuracion de Streamlit secrets primero, luego de variables
+    de entorno y, si no existe, devuelve el valor por defecto.
+    Asi la misma app funciona en local (sin secrets) y en Streamlit Cloud."""
+    try:
+        if clave in st.secrets:
+            return str(st.secrets[clave])
+    except Exception:
+        pass
+    return os.environ.get(clave, por_defecto)
+
+
 APP_NAME = "WebApp UAX Unit 5"
 APP_VERSION = "1.0.0"
 PROYECTO = "proyecto-uax"
@@ -26,8 +39,8 @@ def datos_app() -> dict:
         "app": APP_NAME,
         "version": APP_VERSION,
         "proyecto": PROYECTO,
-        "entorno": os.environ.get("APP_ENV", "local"),
-        "region": os.environ.get("REGION", "us-east-1"),
+        "entorno": get_config("APP_ENV", "local"),
+        "region": get_config("REGION", "us-east-1"),
         "fecha_utc": ahora_utc(),
     }
 
@@ -50,8 +63,8 @@ with col1:
     st.metric("Proyecto", PROYECTO)
     st.metric("Version", APP_VERSION)
 with col2:
-    st.metric("Entorno", os.environ.get("APP_ENV", "local"))
-    st.metric("Region", os.environ.get("REGION", "us-east-1"))
+    st.metric("Entorno", get_config("APP_ENV", "local"))
+    st.metric("Region", get_config("REGION", "us-east-1"))
 
 st.write(f"**Fecha UTC:** `{ahora_utc()}`")
 st.markdown("---")
